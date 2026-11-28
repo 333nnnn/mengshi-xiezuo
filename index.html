@@ -1,0 +1,243 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>梦食写作 · 把念头喂成故事</title>
+<meta name="description" content="记录零散的想法，把它们按故事里发生的先后，理成一条看得清的时间线。">
+<meta name="theme-color" content="#1F3864">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="cards" data-screen="shelf">
+
+<header class="topbar">
+  <div class="brand">
+    <button class="back-arrow" id="btnBackArrow" type="button" aria-label="返回书架" title="返回书架" hidden>←</button>
+    <img class="brand-icon" src="icons/tapir-navy.png" alt="" aria-hidden="true">
+    <span class="brand-mark">梦食写作</span>
+    <span class="brand-sub">FEEDREAM</span>
+  </div>
+  <nav class="topnav" id="topTabs" hidden></nav>
+  <div class="topbar-actions">
+    <div class="more-wrap">
+      <button class="btn btn-ghost btn-more" id="btnMore" type="button" aria-label="更多" aria-haspopup="true" aria-expanded="false">⋯</button>
+      <div class="more-menu" id="moreMenu" hidden>
+        <button class="more-item" id="btnExport" type="button">导出备份</button>
+        <button class="more-item" id="btnImport" type="button">导入备份</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btnNewWork" type="button">＋ 新建</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<!-- ============ 书架 ============ -->
+<section class="shelf" id="shelfScreen">
+  <img class="shelf-mascot" src="icons/tapir-navy.png" alt="" aria-hidden="true" width="170" height="170">
+  <div class="shelf-intro">
+    <div class="shelf-title-row">
+      <h1>我的书架</h1>
+      <button class="sort-btn" id="sortBtn" type="button">按创建时间</button>
+      <button class="sort-btn" id="dirBtn" type="button">顺序 ↑</button>
+    </div>
+    <p>每一个作品，都是一个还没做完的梦。</p>
+
+    <div class="searchbar shelf-search">
+      <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.1"/><path d="M12.9 12.9l3.5 3.5"/></svg>
+      <input class="search-input" id="shelfSearch" type="text" autocomplete="off"
+             placeholder="在这里查找一个梦境">
+      <button class="search-clear" id="shelfSearchClear" type="button" hidden aria-label="清空">×</button>
+    </div>
+  </div>
+  <div class="shelf-list" id="shelfList"></div>
+</section>
+
+<main class="workspace">
+
+  <!-- ============ 左：故事信息 + 碎片 ============ -->
+  <section class="panel panel-cards" id="panelCards">
+  <div class="panel-scroll" id="cardScroll">
+
+    <!-- 故事标题与梗概 -->
+    <section class="story" id="storyBlock">
+      <input class="story-title" id="storyTitle" type="text" maxlength="60"
+             placeholder="给这个故事起个名字" autocomplete="off">
+
+      <div class="story-synopsis-wrap is-collapsed" id="synWrap">
+        <button class="story-toggle" id="synToggle" type="button">
+          <span class="story-toggle-label">梗概</span>
+          <span class="story-preview" id="synPreview"></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="story-synopsis-body">
+          <textarea class="story-synopsis" id="storySynopsis" rows="3" maxlength="800"
+            placeholder="食梦貘又吞下了一个什么样的故事？"></textarea>
+          <div class="story-synopsis-hint" id="synCount">0 字</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 碎片：标题 + 捕获区 -->
+    <div class="panel-head">
+      <h2>碎片 <span class="count" id="cardCount">0</span></h2>
+      <span class="panel-hint">今天你梦到了什么？</span>
+    </div>
+
+    <form class="capture" id="captureForm" autocomplete="off">
+      <div class="capture-top">
+        <div class="capture-kinds" id="captureKinds"></div>
+        <button class="capture-toggle" id="captureToggle" type="button">收起</button>
+        <span class="capture-hint-expand">点击展开</span>
+      </div>
+
+      <div class="capture-body" id="captureBody">
+        <textarea id="captureInput" rows="2" maxlength="500"
+          placeholder="谁是你醒后念念不忘的？"></textarea>
+
+        <div class="capture-tags" id="captureTags"></div>
+
+        <div class="capture-foot">
+          <span class="capture-hint">回车记下 · Shift + 回车换行</span>
+          <button class="btn btn-primary" id="btnCapture" type="submit">记下</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="searchbar">
+      <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.1"/><path d="M12.9 12.9l3.5 3.5"/></svg>
+      <input class="search-input" id="cardSearch" type="text" autocomplete="off"
+             placeholder="搜索碎片…">
+      <button class="search-clear" id="cardSearchClear" type="button" hidden aria-label="清空">×</button>
+    </div>
+
+    <div class="filterbar" id="filterBar"></div>
+
+    <div id="cardList"></div>
+
+  </div><!-- /panel-scroll -->
+
+  <div class="fab-stack" id="fabStack" hidden>
+    <button class="fab" id="fabTop" type="button" aria-label="返回顶部" title="回到顶部">↑</button>
+    <button class="fab fab-primary" id="fabNew" type="button" aria-label="新建碎片" title="新建碎片">＋</button>
+  </div>
+
+  </section>
+
+  <!-- ============ 右：时间轴 ============ -->
+  <section class="panel panel-timeline" id="panelTimeline">
+
+    <button class="tl-expand-btn" id="tlExpand" type="button" aria-label="展开时间轴">
+      <span class="tl-expand-chev">‹</span>
+      <span class="tl-expand-text">故事时间轴</span>
+    </button>
+
+    <div class="panel-head panel-head-timeline">
+      <h2>故事时间轴 <span class="count" id="tlCount">0</span></h2>
+      <div class="head-tools">
+        <span class="panel-hint">拖左侧圆点可调整顺序</span>
+        <button class="tl-collapse-btn" id="tlFull" type="button" aria-label="全屏查看时间轴">全屏</button>
+        <button class="tl-collapse-btn" id="tlCollapse" type="button" aria-label="收起时间轴">收起</button>
+      </div>
+    </div>
+
+    <div class="searchbar">
+      <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.1"/><path d="M12.9 12.9l3.5 3.5"/></svg>
+      <input class="search-input" id="tlSearch" type="text" autocomplete="off"
+             placeholder="搜索时间轴…（内容或时间）">
+      <button class="search-clear" id="tlSearchClear" type="button" hidden aria-label="清空">×</button>
+    </div>
+
+    <div class="scroll" id="tlScroll">
+      <div id="tlList"></div>
+
+      <!-- 直接添加 -->
+      <div class="tl-add">
+        <button class="tl-add-btn" id="tlAddBtn" type="button">＋ 在这里加一条</button>
+        <div class="tl-add-form" id="tlAddForm" hidden>
+          <textarea id="tlNewText" rows="2" maxlength="500"
+            placeholder="这段发生了什么？"></textarea>
+          <div class="tl-add-foot">
+            <span class="tl-add-hint">Ctrl / ⌘ + 回车保存</span>
+            <div class="tl-add-btns">
+              <button class="btn btn-ghost" id="tlCancel" type="button">取消</button>
+              <button class="btn btn-primary" id="tlAddSave" type="button">加入</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 右：人物档案 ============ -->
+  <section class="panel panel-characters" id="panelCharacters">
+
+    <button class="tl-expand-btn" id="charExpand" type="button" aria-label="展开人物档案">
+      <span class="tl-expand-chev">‹</span>
+      <span class="tl-expand-text">人物档案</span>
+    </button>
+
+    <div class="panel-head">
+      <h2 id="charTitleWrap">人物档案 <span class="count" id="charCount">0</span></h2>
+      <button class="char-back-top" id="charBackTop" data-action="char-back" type="button" hidden>‹ 全部人物</button>
+      <div class="head-tools">
+        <span class="panel-hint" id="charHint">点开一张卡，填写ta的档案</span>
+        <button class="tl-collapse-btn" id="charFull" type="button" aria-label="全屏查看人物档案">全屏</button>
+        <button class="tl-collapse-btn" id="charCollapse" type="button" aria-label="收起人物档案">收起</button>
+      </div>
+    </div>
+
+    <div class="searchbar" id="charSearchBar">
+      <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.1"/><path d="M12.9 12.9l3.5 3.5"/></svg>
+      <input class="search-input" id="charSearch" type="text" autocomplete="off"
+             placeholder="搜索人物名或档案内容…">
+      <button class="search-clear" id="charSearchClear" type="button" hidden aria-label="清空">×</button>
+    </div>
+
+    <div class="scroll" id="charScroll">
+      <div id="charList"></div>
+      <div id="charDetail" hidden></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button class="tab is-active" data-tab="cards" type="button">
+    <svg class="tab-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 3.2h8.4a1.9 1.9 0 0 1 1.9 1.9v4.3"/><rect x="3.2" y="8.4" width="13.6" height="8.4" rx="2"/></svg><span>碎片</span>
+  </button>
+  <button class="tab" data-tab="timeline" type="button">
+    <svg class="tab-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.4 3.2v13.6"/><circle cx="5.4" cy="6.6" r="1.7" fill="currentColor" stroke="none"/><circle cx="5.4" cy="13.4" r="1.7" fill="currentColor" stroke="none"/><path d="M9.4 6.6h7M9.4 13.4h4.6"/></svg><span>时间轴</span>
+  </button>
+  <button class="tab" data-tab="characters" type="button">
+    <svg class="tab-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="7.1" r="3.1"/><path d="M4.6 16.4c0-2.9 2.4-4.5 5.4-4.5s5.4 1.6 5.4 4.5"/></svg><span>人物</span>
+  </button>
+</nav>
+
+<footer class="statusbar">
+  <span id="statusText">数据保存在你本机浏览器里，不会上传</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<!-- ============ 自定义弹窗 ============ -->
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 class="modal-title" id="modalTitle"></h3>
+    <p class="modal-message" id="modalMessage"></p>
+    <ul class="modal-facts" id="modalFacts"></ul>
+    <input class="modal-input" id="modalInput" type="text" autocomplete="off" hidden>
+    <p class="modal-hint" id="modalHint"></p>
+    <div class="modal-foot">
+      <button class="modal-btn" id="modalCancel" type="button">取消</button>
+      <button class="modal-btn modal-btn-primary" id="modalOk" type="button">确定</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

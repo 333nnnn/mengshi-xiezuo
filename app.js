@@ -1655,6 +1655,22 @@
     if (opt) { setCaptureKind(opt.getAttribute('data-kind')); return; }
   });
 
+  // 横向溢出的行：鼠标滚轮直接横着滚（桌面版不用按住 Shift）
+  function bindWheelScroll(el) {
+    if (!el) return;
+    el.addEventListener('wheel', function (e) {
+      if (el.scrollWidth <= el.clientWidth + 1) return;   // 没溢出就交给页面
+      var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!d) return;
+      var before = el.scrollLeft;
+      el.scrollLeft = before + d;
+      if (el.scrollLeft !== before) e.preventDefault();
+    }, { passive: false });
+  }
+
+  bindWheelScroll(els.captureKinds);
+  bindWheelScroll(els.filterBar);
+
   els.filterBar.addEventListener('click', function (e) {
     var btn = e.target.closest && e.target.closest('.chip[data-filter]');
     if (!btn) return;

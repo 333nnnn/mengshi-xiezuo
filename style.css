@@ -2844,3 +2844,30 @@ button:active:not(:disabled) { transform: translateY(.5px); }
 /* 拖动过程中别出现文本光标 */
 .topnav-item.is-dragging,
 .topnav-item.is-dragging * { cursor: grabbing; }
+
+/* ============================================================
+   桌面版：分类行 / 筛选行溢出时，给一条细滚动条 + 支持滚轮
+   （滚轮逻辑在 app.js 的 bindWheelScroll）
+   ============================================================ */
+@media (min-width: 900px) {
+  .capture-kinds,
+  .filterbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+    padding-bottom: 2px;
+  }
+  .capture-kinds::-webkit-scrollbar,
+  .filterbar::-webkit-scrollbar {
+    display: block;
+    height: 4px;
+  }
+  .capture-kinds::-webkit-scrollbar-track,
+  .filterbar::-webkit-scrollbar-track { background: transparent; }
+  .capture-kinds::-webkit-scrollbar-thumb,
+  .filterbar::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 2px;
+  }
+  .capture-kinds:hover::-webkit-scrollbar-thumb,
+  .filterbar:hover::-webkit-scrollbar-thumb { background: #C9BFAD; }
+}
